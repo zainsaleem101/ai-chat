@@ -3,10 +3,19 @@ import test from "node:test";
 import { DEMO_CUSTOMER_DEFAULTS } from "../customers/customer";
 import {
   evaluateMockRefundEligibility,
+  getDemoProfileSummary,
   MAX_MOCK_REFUND_CENTS,
   SupportWorkflowGuard,
   verifyDemoIdentity,
 } from "./supportWorkflow";
+
+test("demo profile summary shares tier and rank without exposing identifiers or account status", () => {
+  assert.deepEqual(getDemoProfileSummary(DEMO_CUSTOMER_DEFAULTS), {
+    tier: "pro",
+    rank: "silver",
+    planName: "Demo Pro",
+  });
+});
 
 test("demo identity verification accepts only the seeded ID or email", () => {
   assert.deepEqual(verifyDemoIdentity(DEMO_CUSTOMER_DEFAULTS, " Alex.Morgan@example.test "), {

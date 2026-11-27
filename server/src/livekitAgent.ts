@@ -27,7 +27,10 @@ import {
   type CreateSupportTicketInput,
 } from "./support/supportRepository";
 import { isExplicitHumanSupportRequest } from "./support/supportIntents";
-import { SupportWorkflowGuard } from "./workflows/supportWorkflow";
+import {
+  getDemoProfileSummary,
+  SupportWorkflowGuard,
+} from "./workflows/supportWorkflow";
 import {
   executeWorkflowStep,
   SUPPORT_PROMPT_VERSION,
@@ -123,9 +126,10 @@ class SupportVoiceAgent extends voice.Agent {
         "For voice calls, keep replies brief and natural. For typed messages, answer clearly in text.",
         `You are assisting ${customer.name}. In the first response of each new room, greet the customer using their first name (${firstName}) before helping with their request. If they start with a greeting, respond warmly and use their first name. Do not repeat their name in every later response.`,
         "Treat this profile as fictional demo data. The app auto-loads a shared demo persona; that is not identity verification or real authentication.",
-        "For account-specific questions or actions, call run_guarded_account_action. It enforces identity verification, account and contract checks, policy retrieval filtered for the customer's subscription tier and rank, and then the requested operation. Never call action steps in parallel or bypass this tool.",
-        "Pass only an account email or demo customer ID the user actually supplied in this conversation. If the user has not supplied one, ask for it; never guess or disclose the expected identifier.",
-        "Do not reveal tier, rank, contract, or account status until the guarded workflow verifies identity. Use action type account_check for account-status questions that do not request a change.",
+        "For a read-only question about the current demo customer's subscription tier, rank, or plan name, call run_guarded_account_action with action type profile_summary. Answer from its result and do not ask for an email or customer ID. This is the shared demo profile, not real authentication.",
+        "For all other account-specific questions and actions, call run_guarded_account_action. It enforces identity verification, account and contract checks, policy retrieval filtered for the customer's subscription tier and rank, and then the requested operation. Never call action steps in parallel or bypass this tool.",
+        "For account checks, refunds, and profile changes that require identity verification, pass only an account email or demo customer ID the user actually supplied in this conversation. If the user has not supplied one, ask for it; never guess or disclose the expected identifier.",
+        "Do not reveal contract or account status until the guarded workflow verifies identity. Use action type account_check for those questions after the user supplies an identifier.",
         "The indexed Temu Demo Store policies are fictional sample data, not official Temu policies.",
         "For store-policy questions, use search_policy; when identity has been verified, its results are filtered to both the customer's tier and rank. Answer only from returned evidence and cite the policy section.",
         "If search_policy returns no evidence or reports a retrieval failure, do not guess. That tool creates a human-support ticket automatically; tell the user its ticket number and pending status, and do not create a duplicate ticket.",
@@ -140,11 +144,12 @@ class SupportVoiceAgent extends voice.Agent {
         llm.tool({
           name: "run_guarded_account_action",
           description:
-            "Run a server-enforced account workflow: verify the user-provided demo identifier, check account/tier/contract, retrieve policy filtered by exact subscription tier and rank, then answer a verified account question or perform one authorized demo refund or tier/rank profile update. Do not guess the identifier or requested change.",
+            "For a read-only request about the current demo customer's tier, rank, or plan name, use profile_summary without an identifier. For any other account question, refund, or tier/rank change, provide the identifier supplied by the user and follow the server-enforced identity, eligibility, and policy workflow.",
           parameters: z.object({
-            providedIdentifier: z.string().trim().min(3).max(200),
-            policyQuestion: z.string().trim().min(3).max(1000),
+            providedIdentifier: z.string().trim().min(3).max(200).optional(),
+            policyQuestion: z.string().trim().min(3).max(1000).optional(),
             action: z.union([
+              z.object({ type: z.literal("profile_summary") }),
               z.object({
                 type: z.literal("refund"),
                 amountDollars: z.number().positive().max(50).refine(
@@ -167,6 +172,27 @@ class SupportVoiceAgent extends voice.Agent {
             ]),
           }),
           execute: async ({ providedIdentifier, policyQuestion, action }) => {
+            if (action.type === "profile_summary") {
+              return runStep("demo-profile-summary", "Read demo profile summary", async () => ({
+                value: getDemoProfileSummary(customer),
+                status: "completed",
+                detail: "Read the tier and rank from the demo profile attached to this room.",
+              }));
+            }
+
+            if (!providedIdentifier) {
+              return {
+                completed: false,
+                reason: "Ask the user for their demo account email or customer ID before checking other account details or performing an action.",
+              };
+            }
+            if (!policyQuestion) {
+              return {
+                completed: false,
+                reason: "Ask the user to clarify the account question or requested action.",
+              };
+            }
+
             const identity = await runStep<IdentityVerificationToolResult>(
               "identity",
               "Verify demo identity",

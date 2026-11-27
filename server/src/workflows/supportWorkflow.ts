@@ -22,6 +22,12 @@ export interface DemoIdentityCheck {
   verified: boolean;
 }
 
+export interface DemoProfileSummary {
+  tier: CustomerRecord["tier"];
+  rank: CustomerRecord["rank"];
+  planName: string;
+}
+
 export interface MockRefundEligibility {
   eligible: boolean;
   reason: string;
@@ -47,6 +53,14 @@ export function verifyDemoIdentity(
       identifier.length > 0 &&
       (identifier === customer._id.toLowerCase() ||
         identifier === customer.email.trim().toLowerCase()),
+  };
+}
+
+export function getDemoProfileSummary(customer: CustomerRecord): DemoProfileSummary {
+  return {
+    tier: customer.tier,
+    rank: customer.rank,
+    planName: customer.planName,
   };
 }
 
