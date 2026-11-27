@@ -37,6 +37,10 @@ export function createApp(config: ServerConfig, dependencies: AppDependencies = 
     }),
   );
 
+  app.get("/", (_request, response) => {
+    response.type("text/plain").send("Server is running.");
+  });
+
   app.get("/health", (_request, response) => {
     response.json({
       status: "ok",

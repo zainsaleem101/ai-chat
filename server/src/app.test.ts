@@ -3,6 +3,37 @@ import { createServer } from "node:http";
 import test from "node:test";
 import { createApp } from "./app";
 
+test("root endpoint confirms the server is running", async (t) => {
+  const server = createServer(
+    createApp({
+      port: 4000,
+      allowedClientOrigins: [],
+      supportAgentName: "support-voice-agent",
+      mongoUri: null,
+      demoSeedEnabled: true,
+      livekit: null,
+    }),
+  );
+
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  t.after(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        server.close((error) => (error ? reject(error) : resolve()));
+      }),
+  );
+
+  const address = server.address();
+  assert(address && typeof address !== "string");
+  const response = await fetch(`http://127.0.0.1:${address.port}/`);
+
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), "Server is running.");
+});
+
 test("LiveKit token endpoint validates input and reports missing configuration", async (t) => {
   const server = createServer(
     createApp({
