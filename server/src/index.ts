@@ -1,7 +1,4 @@
-import "dotenv/config";
-import { startServer } from "./server";
+import { createApp } from "./app";
+import { getServerConfig } from "./config";
 
-void startServer().catch((error: unknown) => {
-  console.error("Failed to start server.", error);
-  process.exitCode = 1;
-});
+export default createApp(getServerConfig());

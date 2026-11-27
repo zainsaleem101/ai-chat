@@ -129,6 +129,23 @@ deployment and run `npm run test:e2e` from `client/`. The tests make real
 LiveKit, inference, MongoDB, and Qdrant requests, so they are not part of the
 default CI run.
 
-Production hosting and deployment are intentionally out of scope here; the
-API, agent, and client can be deployed independently using your preferred
-platform.
+## Vercel deployment
+
+The client can be deployed as a Vite static site with the Vercel project root
+set to `client`, build command `npm run build`, and output directory `dist`.
+Set `VITE_SERVER_URL` to the deployed API origin.
+
+Deploy the server project with its root set to `server`. Its Express entrypoint
+exports the app for Vercel Functions, and `server/vercel.json` configures the
+LiveKit worker as a Vercel Daemon built from `server/Dockerfile`. The daemon
+uses the same project environment variables as the API and runs only in
+production; Vercel Daemons are currently in public beta and have plan-specific
+quotas.
+
+Configure `MONGODB_URI`, `LIVEKIT_URL`, `LIVEKIT_API_KEY`,
+`LIVEKIT_API_SECRET`, `QDRANT_CLUSTER_ENDPOINT`, `QDRANT_API_KEY`, and
+`CLIENT_ORIGIN` in the server Vercel project. Install dev dependencies for the
+server build (`npm ci --include=dev`); the Vercel configuration does this so
+TypeScript's Node types are available. Seed the demo customer and ingest the
+policy corpus before serving production conversations. Do not leave the
+unauthenticated demo seed endpoint enabled publicly.
