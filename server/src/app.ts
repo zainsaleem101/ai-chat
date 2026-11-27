@@ -22,9 +22,11 @@ interface AppDependencies {
   isQdrantConfigured?: () => boolean;
 }
 
-export function createApp(config: ServerConfig, dependencies: AppDependencies = {}) {
-  const app = express();
-
+export function createApp(
+  config: ServerConfig,
+  dependencies: AppDependencies = {},
+  app = express(),
+) {
   app.use(helmet());
   app.use(cors({ origin: config.allowedClientOrigins }));
   app.use(express.json({ limit: "1mb" }));
