@@ -136,11 +136,9 @@ set to `client`, build command `npm run build`, and output directory `dist`.
 Set `VITE_SERVER_URL` to the deployed API origin.
 
 Deploy the server project with its root set to `server`. Its Express entrypoint
-exports the app for Vercel Functions, and `server/vercel.json` configures the
-LiveKit worker as a Vercel Daemon built from `server/Dockerfile`. The daemon
-uses the same project environment variables as the API and runs only in
-production; Vercel Daemons are currently in public beta and have plan-specific
-quotas.
+exports the app for Vercel Functions. The Vercel configuration deploys only the
+API; it does not start the LiveKit agent worker. Agent-backed conversations
+will not respond until the worker is started separately.
 
 Configure `MONGODB_URI`, `LIVEKIT_URL`, `LIVEKIT_API_KEY`,
 `LIVEKIT_API_SECRET`, `QDRANT_CLUSTER_ENDPOINT`, `QDRANT_API_KEY`, and

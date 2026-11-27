@@ -1,14 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm ci --include=dev",
-  "daemons": {
-    "support-agent": {
-      "root": ".",
-      "entrypoint": "Dockerfile",
-      "instances": {
-        "iad1": 1
-      },
-      "terminationGracePeriodSeconds": 3600
-    }
-  }
+  "installCommand": "npm ci --include=dev"
 }
