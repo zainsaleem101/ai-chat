@@ -155,3 +155,16 @@ Set `MONGODB_URI`, `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`,
 `QDRANT_CLUSTER_ENDPOINT`, `QDRANT_API_KEY`, and `CLIENT_ORIGIN` in Render's
 environment settings. Set `CLIENT_ORIGIN` to the deployed frontend origin.
 Do not set the local `PORT=4000` value in Render; let Render provide `PORT`.
+
+## Render agent deployment
+
+Deploy the agent as a separate Render **Background Worker**, not as part of the
+API Web Service. Use the same repository with root directory `server`, build
+command `npm ci --include=dev`, and start command `npm run start:agent`. The
+worker does not serve HTTP, so it needs no `PORT`.
+
+Configure `MONGODB_URI`, `LIVEKIT_URL`, `LIVEKIT_API_KEY`,
+`LIVEKIT_API_SECRET`, `QDRANT_CLUSTER_ENDPOINT`, and `QDRANT_API_KEY` on the
+worker. The previous worker logs show it exceeded 512 MiB; choose a plan with
+at least 1 GiB of RAM and monitor usage. Keep the API Web Service running
+separately with its own `npm start` command.
