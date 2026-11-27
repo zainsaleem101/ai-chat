@@ -147,3 +147,20 @@ server build (`npm ci --include=dev`); the Vercel configuration does this so
 TypeScript's Node types are available. Seed the demo customer and ingest the
 policy corpus before serving production conversations. Do not leave the
 unauthenticated demo seed endpoint enabled publicly.
+
+## Render backend deployment
+
+Create a Render **Web Service** with the repository root directory set to
+`server`. Use `npm ci --include=dev` as the build command and `npm start` as
+the start command. `npm start` launches the Express API, which binds to
+`0.0.0.0` and uses Render's `PORT`.
+
+Do not use `npm run start:agent` for this Web Service. That command starts the
+LiveKit worker, which does not listen for HTTP traffic and can exceed the
+memory available on a small instance. The worker must be deployed separately
+as a Background Worker if needed.
+
+Set `MONGODB_URI`, `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`,
+`QDRANT_CLUSTER_ENDPOINT`, `QDRANT_API_KEY`, and `CLIENT_ORIGIN` in Render's
+environment settings. Set `CLIENT_ORIGIN` to the deployed frontend origin.
+Do not set the local `PORT=4000` value in Render; let Render provide `PORT`.
