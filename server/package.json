@@ -5,8 +5,6 @@
   "scripts": {
     "start": "tsx src/local.ts",
     "dev": "tsx watch src/local.ts",
-    "start:agent": "tsx src/livekitAgent.ts start",
-    "dev:agent": "tsx src/livekitAgent.ts dev",
     "ingest:policies": "tsx src/scripts/ingestPolicies.ts",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test src/config.test.ts src/app.test.ts src/support/supportRepository.test.ts src/support/supportIntents.test.ts src/policies/policySearch.test.ts src/policies/chunkPolicies.test.ts src/workflows/supportWorkflow.test.ts src/workflows/progress.test.ts src/workflows/usageReporting.test.ts src/workflows/mockActionRepository.test.ts"

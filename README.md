@@ -2,7 +2,7 @@
 
 ## Run locally
 
-Start MongoDB first, then use three terminals from the project directory:
+Start MongoDB first, then use terminals from the project directory:
 
 1. Start the API and text-chat server:
 
@@ -21,14 +21,7 @@ Start MongoDB first, then use three terminals from the project directory:
    Invoke-RestMethod -Method Post -Uri http://localhost:4000/api/demo-customer/seed
    ```
 
-3. Start the LiveKit voice-agent worker:
-
-   ```sh
-   cd server
-   npm run dev:agent
-   ```
-
-4. Start the web client:
+3. Start the web client:
 
    ```sh
    cd client
@@ -60,8 +53,8 @@ or connect to an external helpdesk.
 Typed messages are sent to the LiveKit agent over the `lk.chat` text stream, and
 the agent's replies are displayed from its `lk.transcription` stream. Starting a
 voice call enables microphone and audio output in that same room, so text and
-voice share one agent session and conversation history. Keep the API and agent
-worker running while using either mode.
+voice share one agent session and conversation history. Agent replies require a
+separately hosted worker, which is currently disabled.
 
 The demo LiveKit token endpoint validates requests and is rate-limited, but it
 does not authenticate users. Do not expose it publicly without adding session
@@ -155,10 +148,8 @@ Create a Render **Web Service** with the repository root directory set to
 the start command. `npm start` launches the Express API, which binds to
 `0.0.0.0` and uses Render's `PORT`.
 
-Do not use `npm run start:agent` for this Web Service. That command starts the
-LiveKit worker, which does not listen for HTTP traffic and can exceed the
-memory available on a small instance. The worker must be deployed separately
-as a Background Worker if needed.
+Only the API server is configured to run from this repository. The LiveKit
+worker is not started by this Web Service.
 
 Set `MONGODB_URI`, `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`,
 `QDRANT_CLUSTER_ENDPOINT`, `QDRANT_API_KEY`, and `CLIENT_ORIGIN` in Render's
